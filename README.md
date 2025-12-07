@@ -1,97 +1,117 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Plant Health Detector
 
-# Getting Started
+A React Native app for detecting plant diseases using machine learning.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Features
 
-## Step 1: Start Metro
+- Capture plant leaf photos using the device camera
+- Analyze images to detect plant diseases
+- Display disease information and treatment suggestions
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Setup Instructions
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+### 1. Install Dependencies
 
-```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
+```bash
+npm install
 ```
 
-## Step 2: Build and run your app
+### 2. iOS Specific Setup
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+For iOS, you need to install pods:
 
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+```bash
+cd ios && pod install && cd ..
 ```
 
-### iOS
+Also, add the following permissions to your `Info.plist`:
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
+```xml
+<key>NSCameraUsageDescription</key>
+<string>We need camera access to capture plant photos for disease detection</string>
 ```
 
-Then, and every time you update your native dependencies, run:
+### 3. Android Specific Setup
 
-```sh
-bundle exec pod install
+Add the following permissions to your `android/app/src/main/AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.CAMERA" />
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+### 4. Vision Camera Permissions
 
-```sh
-# Using npm
+The app uses `react-native-vision-camera` which requires additional setup:
+
+#### iOS
+Add to `ios/YourApp/Info.plist`:
+```xml
+<key>NSCameraUsageDescription</key>
+<string>We need camera access to capture plant photos for disease detection</string>
+```
+
+#### Android
+Add to `android/app/src/main/AndroidManifest.xml`:
+```xml
+<uses-permission android:name="android.permission.CAMERA" />
+<uses-feature android:name="android.hardware.camera" />
+```
+
+### 5. Run the App
+
+```bash
+# For iOS
 npm run ios
 
-# OR using Yarn
-yarn ios
+# For Android
+npm run android
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+## Project Structure
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+```
+src/
+├── navigation/        # React Navigation setup
+├── screens/           # App screens (Home, Camera, Result)
+├── ml/                # Machine learning inference module
+├── constants/         # Disease information mappings
+assets/
+├── model/             # ML model files (plant_disease_model.tflite, labels.txt)
+```
 
-## Step 3: Modify your app
+## How It Works
 
-Now that you have successfully run the app, let's make changes!
+1. User opens the app and navigates to the camera screen
+2. User captures a photo of a plant leaf
+3. The image is sent to the ML inference module
+4. The app displays the analysis result with disease information and treatment suggestions
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+## ML Integration
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+The app includes a stubbed ML inference module that can be easily replaced with actual TFLite integration:
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+```typescript
+// src/ml/inference.ts
+export async function runPlantDiseaseInference(imagePath: string): Promise<{
+  label: string;
+  confidence: number;
+}> {
+  // TODO: integrate with actual TFLite inference native module here
+}
+```
 
-## Congratulations! :tada:
+## Adding Real ML Model Support
 
-You've successfully run and modified your React Native App. :partying_face:
+To integrate a real TensorFlow Lite model:
 
-### Now what?
+1. Replace the stub implementation in `src/ml/inference.ts`
+2. Ensure the model file is properly bundled with the app
+3. Implement the native module integration for iOS and Android
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+## Contributing
 
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+1. Fork the repository
+2. Create your feature branch
+3. Commit your changes
+4. Push to the branch
+5. Open a pull request
