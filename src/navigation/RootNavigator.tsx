@@ -9,7 +9,7 @@ import HistoryScreen from '../screens/HistoryScreen';
 export type RootStackParamList = {
   Home: undefined;
   Camera: undefined;
-  Result: { imagePath: string };
+  Result: { imagePath: string; cachedLabel?: string; cachedConfidence?: number };
   History: undefined;
 };
 

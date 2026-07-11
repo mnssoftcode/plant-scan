@@ -1,25 +1,43 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert, Linking, Platform, SafeAreaView, Image } from 'react-native';
-import { Camera, CameraPermissionStatus, useCameraDevices } from 'react-native-vision-camera';
+import React, { useRef } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Alert,
+  Linking,
+  Platform,
+  SafeAreaView,
+  Image,
+} from 'react-native';
+import {
+  Camera,
+  useCameraDevice,
+  useCameraPermission,
+} from 'react-native-vision-camera';
 
 type Props = {
   navigation: any;
 };
 
 function CameraScreen({ navigation }: Props) {
-  const [cameraPermission, setCameraPermission] = useState<CameraPermissionStatus>('not-determined');
-  const devices = useCameraDevices();
-  const device = devices.find(d => d.position === 'back');
+  const { hasPermission, requestPermission } = useCameraPermission();
+  const device = useCameraDevice('back');
   const camera = useRef<Camera>(null);
 
-  useEffect(() => {
-    const requestCameraPermission = async () => {
-      const status = await Camera.requestCameraPermission();
-      setCameraPermission(status);
-    };
-
-    requestCameraPermission();
-  }, []);
+  const handleRequestPermission = async () => {
+    const granted = await requestPermission();
+    if (!granted) {
+      Alert.alert(
+        'Permission Denied',
+        'Camera permission is required. Please enable it in Settings.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Open Settings', onPress: () => Linking.openSettings() },
+        ],
+      );
+    }
+  };
 
   const handleCapture = async () => {
     if (camera.current != null && device != null) {
@@ -27,10 +45,11 @@ function CameraScreen({ navigation }: Props) {
         const photo = await camera.current.takePhoto({
           flash: 'auto',
         });
-        
+
         // Convert to file path format
-        const filePath = Platform.OS === 'ios' ? photo.path : `file://${photo.path}`;
-        
+        const filePath =
+          Platform.OS === 'ios' ? photo.path : `file://${photo.path}`;
+
         // Navigate to result screen with the image path
         navigation.navigate('Result', { imagePath: filePath });
       } catch (error) {
@@ -40,26 +59,27 @@ function CameraScreen({ navigation }: Props) {
     }
   };
 
-  const openSettings = () => {
-    Linking.openSettings();
-  };
-
-  if (cameraPermission === 'denied' || cameraPermission === 'restricted') {
+  // Permission not yet determined – ask for it
+  if (!hasPermission) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.permissionContainer}>
           <Text style={styles.permissionTitle}>Camera Access Needed</Text>
           <Text style={styles.permissionText}>
-            We need camera permission to capture plant photos for disease detection. Please enable camera access in your device settings.
+            We need camera permission to capture plant photos for disease
+            detection.
           </Text>
-          <TouchableOpacity style={styles.settingsButton} onPress={openSettings}>
-            <Text style={styles.settingsButtonText}>Open Settings</Text>
+          <TouchableOpacity
+            style={styles.settingsButton}
+            onPress={handleRequestPermission}>
+            <Text style={styles.settingsButtonText}>Grant Permission</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
     );
   }
 
+  // Device not found
   if (device == null) {
     return (
       <SafeAreaView style={styles.container}>
@@ -79,22 +99,27 @@ function CameraScreen({ navigation }: Props) {
         isActive={true}
         photo={true}
       />
-      
+
       <View style={styles.overlay}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Image source={require('../assets/back.png')} style={styles.backButton} />
+            <Image
+              source={require('../assets/back.png')}
+              style={styles.backButton}
+            />
           </TouchableOpacity>
           <Text style={styles.title}>Scan Leaf</Text>
         </View>
         <View style={styles.topOverlay}>
-          <Text style={styles.instructionText}>Position the leaf in the frame</Text>
+          <Text style={styles.instructionText}>
+            Position the leaf in the frame
+          </Text>
         </View>
-        
+
         <View style={styles.centerOverlay}>
           <View style={styles.scanArea} />
         </View>
-        
+
         <View style={styles.bottomOverlay}>
           <TouchableOpacity style={styles.captureButton} onPress={handleCapture}>
             <View style={styles.captureInnerButton} />
@@ -164,6 +189,30 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'transparent',
   },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+    backgroundColor: 'white',
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: '#2d5016',
+    marginLeft: 10,
+  },
+  backButton: {
+    width: 22,
+    height: 22,
+    resizeMode: 'contain',
+  },
   topOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.3)',
@@ -185,7 +234,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 0,
   },
   scanArea: {
     width: 300,
@@ -221,30 +269,6 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 16,
     fontWeight: '500',
-  },
-   header: {
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 15,
-    backgroundColor: 'white',
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#2d5016',
-    marginLeft: 10,
-  },
-    backButton: {
-    width: 22,
-    height: 22,
-    resizeMode: 'contain',
   },
 });
 

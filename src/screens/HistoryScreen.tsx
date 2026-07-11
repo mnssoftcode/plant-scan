@@ -51,7 +51,13 @@ function HistoryScreen({ navigation }: Props) {
     return (
       <TouchableOpacity 
         style={styles.historyItem}
-        onPress={() => navigation.navigate('Result', { imagePath: item.imagePath })}
+        onPress={() =>
+          navigation.navigate('Result', {
+            imagePath: item.imagePath,
+            cachedLabel: item.diseaseName,
+            cachedConfidence: item.confidence,
+          })
+        }
       >
         <View style={styles.imageContainer}>
           <Image source={{ uri: item.imagePath }} style={styles.historyImage} resizeMode="cover" />
